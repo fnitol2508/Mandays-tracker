@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horincherra Tea Estate - Mandays Tracker</title>
+  <meta name="theme-color" content="#14532d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mandays" />
+  <link rel="manifest" id="pwa-manifest" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .print-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+    .tab-btn.active {
+      background-color: #14532d;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+  <!-- Header -->
+  <header class="bg-green-900 text-white shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <h1 class="text-xl md:text-2xl font-bold tracking-tight">Horincherra Tea Estate</h1>
+        <p class="text-green-200 text-sm">Daily Mandays Tracker & Weekly/Monthly Reports (40 Sections &bull; 348.17 Ha)</p>
+      </div>
+      <nav class="flex flex-wrap gap-2">
+        <button onclick="switchTab('daily')" id="tab-daily" class="tab-btn active px-3 py-1.5 rounded-lg text-sm font-medium bg-green-800 hover:bg-green-700 transition">Daily Entry</button>
+        <button onclick="switchTab('weekly')" id="tab-weekly" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-green-800 hover:bg-green-700 transition">Weekly Report</button>
+        <button onclick="switchTab('monthly')" id="tab-monthly" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-green-800 hover:bg-green-700 transition">Monthly Report</button>
+        <button onclick="switchTab('records')" id="tab-records" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-green-800 hover:bg-green-700 transition">All Records</button>
+        <button onclick="switchTab('sections')" id="tab-sections" class="tab-btn px-3 py-1.5 rounded-lg text-sm font-medium bg-green-800 hover:bg-green-700 transition">Sections (40)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <!-- ==================== DAILY ENTRY VIEW ==================== -->
+    <section id="view-daily" class="space-y-6">
+      <!-- Day Navigation & KPIs -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex items-center justify-between">
+          <div>
+            <p class="text-xs text-slate-500 uppercase font-semibold">Selected Date</p>
+            <input type="date" id="entry-date" class="mt-1 font-bold text-slate-800 border border-slate-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-green-700" onchange="renderDailyView()" />
+          </div>
+          <div class="flex flex-col gap-1">
+            <button onclick="changeDay(1)" class="px-2 py-0.5 text-xs bg-slate-100 hover:bg-slate-200 rounded">&uarr;</button>
+            <button onclick="changeDay(-1)" class="px-2 py-0.5 text-xs bg-slate-100 hover:bg-slate-200 rounded">&darr;</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+          <p class="text-xs text-slate-500 uppercase font-semibold">Day Total Mandays</p>
+          <p id="daily-kpi-total" class="text-2xl font-bold text-green-800 mt-1">0.00</p>
+          <p id="daily-kpi-split" class="text-xs text-slate-500 mt-0.5">M: 0 | F: 0 | A: 0</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+          <p class="text-xs text-slate-500 uppercase font-semibold">Entries Today</p>
+          <p id="daily-kpi-entries" class="text-2xl font-bold text-slate-800 mt-1">0</p>
+          <p id="daily-kpi-sections" class="text-xs text-slate-500 mt-0.5">0 sections covered</p>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+          <p class="text-xs text-slate-500 uppercase font-semibold">Avg. Intensity (md/Ha)</p>
+          <p id="daily-kpi-mdha" class="text-2xl font-bold text-amber-700 mt-1">0.00</p>
+          <p class="text-xs text-slate-500 mt-0.5">Across worked sections</p>
+        </div>
+      </div>
+
+      <!-- Entry Form -->
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="form-title" class="text-lg font-bold text-slate-800">Add Daily Mandays Entry</h2>
+          <button id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs px-3 py-1 bg-slate-200 hover:bg-slate-300 rounded-lg font-medium">Cancel Edit</button>
+        </div>
+        <form id="manday-form" onsubmit="saveEntry(event)" class="grid grid-cols-1 md:grid-cols-6 gap-4">
+          <input type="hidden" id="edit-id" value="" />
+          
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Section *</label>
+            <select id="section-select" required onchange="updateSectionMeta()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-700 focus:outline-none">
+              <option value="">-- Select Section --</option>
+            </select>
+            <p id="section-meta" class="text-xs text-green-700 mt-1 font-medium h-4"></p>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Activity / Work Task (Type or Select) *</label>
+            <input type="text" id="activity-input" list="activity-list" required placeholder="e.g., Plucking, Pruning, Foliar Spray..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-700 focus:outline-none" />
+            <datalist id="activity-list"></datalist>
+            <p class="text-xs text-slate-400 mt-1">New tasks you type are saved for future suggestions.</p>
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+            <select id="category-select" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-700 focus:outline-none">
+              <option value="Field Work">Field Work</option>
+              <option value="Plucking">Plucking</option>
+              <option value="Pest & Disease Control">Pest &amp; Disease Control</option>
+              <option value="Weed Control">Weed Control</option>
+              <option value="Fertilizer & Foliar">Fertilizer &amp; Foliar</option>
+              <option value="Irrigation & Drainage">Irrigation &amp; Drainage</option>
+              <option value="Pruning & Maintenance">Pruning &amp; Maintenance</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Male</label>
+            <input type="number" id="male-input" min="0" step="0.5" value="0" oninput="calcTotal()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-700 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Female</label>
+            <input type="number" id="female-input" min="0" step="0.5" value="0" oninput="calcTotal()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-700 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Adolescent / Other</label>
+            <input type="number" id="other-input" min="0" step="0.5" value="0" oninput="calcTotal()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-700 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Total Mandays</label>
+            <input type="number" id="total-display" readonly value="0" class="w-full bg-green-50 border border-green-300 text-green-900 font-bold rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Notes / Remarks</label>
+            <input type="text" id="notes-input" placeholder="Optional details, chemicals used, blocks..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-700 focus:outline-none" />
+          </div>
+
+          <div class="md:col-span-6 flex justify-end gap-2">
+            <button type="submit" class="px-5 py-2 bg-green-800 hover:bg-green-900 text-white font-semibold rounded-lg text-sm transition shadow-sm">Save Entry</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Daily Entries Table -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
+          <h3 class="font-bold text-slate-800">Entries for <span id="daily-table-date"></span></h3>
+          <button onclick="exportCSV(getFilteredByDate(document.getElementById('entry-date').value), 'daily_mandays.csv')" class="text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg font-medium">Export Day CSV</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
+              <tr>
+                <th class="px-4 py-3">Section</th>
+                <th class="px-4 py-3">Area (Ha)</th>
+                <th class="px-4 py-3">Activity / Work Task</th>
+                <th class="px-4 py-3">Category</th>
+                <th class="px-4 py-3 text-right">Male</th>
+                <th class="px-4 py-3 text-right">Female</th>
+                <th class="px-4 py-3 text-right">Other</th>
+                <th class="px-4 py-3 text-right">Total</th>
+                <th class="px-4 py-3 text-right">md/Ha</th>
+                <th class="px-4 py-3">Notes</th>
+                <th class="px-4 py-3 text-center no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="daily-table-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== WEEKLY REPORT VIEW ==================== -->
+    <section id="view-weekly" class="hidden space-y-6">
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-3">
+          <label class="text-sm font-semibold text-slate-700">Select Week (Mon&ndash;Sun):</label>
+          <input type="week" id="week-picker" onchange="renderWeeklyReport()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:ring-2 focus:ring-green-700 focus:outline-none" />
+          <span id="week-range-label" class="text-xs text-slate-500 font-medium"></span>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="exportWeeklyCSV()" class="px-3 py-1.5 bg-green-800 hover:bg-green-900 text-white rounded-lg text-sm font-medium">Export CSV</button>
+          <button onclick="window.print()" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg text-sm font-medium">Print / PDF</button>
+        </div>
+      </div>
+
+      <div id="weekly-kpi-row" class="grid grid-cols-1 md:grid-cols-4 gap-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 print-card">
+          <h3 class="font-bold text-slate-800 mb-3">Daily Mandays (Stacked by Labor Type)</h3>
+          <canvas id="weekly-bar-chart" height="220"></canvas>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 print-card">
+          <h3 class="font-bold text-slate-800 mb-3">Mandays by Activity</h3>
+          <canvas id="weekly-doughnut-chart" height="220"></canvas>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print-card">
+          <div class="px-4 py-3 border-b border-slate-200 font-bold text-slate-800">Weekly Breakdown by Category</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                <tr>
+                  <th class="px-4 py-2">Category</th>
+                  <th class="px-4 py-2 text-right">Male</th>
+                  <th class="px-4 py-2 text-right">Female</th>
+                  <th class="px-4 py-2 text-right">Other</th>
+                  <th class="px-4 py-2 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody id="weekly-cat-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print-card">
+          <div class="px-4 py-3 border-b border-slate-200 font-bold text-slate-800">Weekly Daily Summary</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                <tr>
+                  <th class="px-4 py-2">Date</th>
+                  <th class="px-4 py-2 text-right">Entries</th>
+                  <th class="px-4 py-2 text-right">Total Mandays</th>
+                </tr>
+              </thead>
+              <tbody id="weekly-day-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MONTHLY REPORT VIEW ==================== -->
+    <section id="view-monthly" class="hidden space-y-6">
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="flex items-center gap-3">
+          <label class="text-sm font-semibold text-slate-700">Select Month:</label>
+          <input type="month" id="month-picker" onchange="renderMonthlyReport()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-medium focus:ring-2 focus:ring-green-700 focus:outline-none" />
+        </div>
+        <div class="flex gap-2">
+          <button onclick="exportMonthlyCSV()" class="px-3 py-1.5 bg-green-800 hover:bg-green-900 text-white rounded-lg text-sm font-medium">Export CSV</button>
+          <button onclick="window.print()" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg text-sm font-medium">Print / PDF</button>
+        </div>
+      </div>
+
+      <div id="monthly-kpi-row" class="grid grid-cols-1 md:grid-cols-4 gap-4"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 print-card">
+          <h3 class="font-bold text-slate-800 mb-3">Daily Mandays Trend</h3>
+          <canvas id="monthly-trend-chart" height="220"></canvas>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 print-card">
+          <h3 class="font-bold text-slate-800 mb-3">Weekly Totals in Month</h3>
+          <canvas id="monthly-weekly-chart" height="220"></canvas>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print-card">
+          <div class="px-4 py-3 border-b border-slate-200 font-bold text-slate-800">Monthly Breakdown by Category</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                <tr>
+                  <th class="px-4 py-2">Category</th>
+                  <th class="px-4 py-2 text-right">Male</th>
+                  <th class="px-4 py-2 text-right">Female</th>
+                  <th class="px-4 py-2 text-right">Other</th>
+                  <th class="px-4 py-2 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody id="monthly-cat-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden print-card">
+          <div class="px-4 py-3 border-b border-slate-200 font-bold text-slate-800">Monthly Breakdown by Section</div>
+          <div class="overflow-x-auto max-h-80">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-100 text-xs uppercase text-slate-600">
+                <tr>
+                  <th class="px-4 py-2">Section</th>
+                  <th class="px-4 py-2 text-right">Area (Ha)</th>
+                  <th class="px-4 py-2 text-right">Total Mandays</th>
+                  <th class="px-4 py-2 text-right">md/Ha</th>
+                </tr>
+              </thead>
+              <tbody id="monthly-sec-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ALL RECORDS VIEW ==================== -->
+    <section id="view-records" class="hidden space-y-4">
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" id="record-search" oninput="renderAllRecords()" placeholder="Search section, task, notes..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-60 focus:ring-2 focus:ring-green-700 focus:outline-none" />
+          <select id="record-cat-filter" onchange="renderAllRecords()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm">
+            <option value="">All Categories</option>
+            <option value="Field Work">Field Work</option>
+            <option value="Plucking">Plucking</option>
+            <option value="Pest & Disease Control">Pest &amp; Disease Control</option>
+            <option value="Weed Control">Weed Control</option>
+            <option value="Fertilizer & Foliar">Fertilizer &amp; Foliar</option>
+            <option value="Irrigation & Drainage">Irrigation &amp; Drainage</option>
+            <option value="Pruning & Maintenance">Pruning &amp; Maintenance</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportCSV(entries, 'all_mandays_records.csv')" class="px-3 py-1.5 bg-green-800 hover:bg-green-900 text-white rounded-lg text-xs font-medium">Export All CSV</button>
+          <button onclick="loadSampleData()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-medium">Load Sample Data</button>
+          <button onclick="clearAllData()" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-medium">Clear All Data</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
+              <tr>
+                <th class="px-4 py-3">Date</th>
+                <th class="px-4 py-3">Section</th>
+                <th class="px-4 py-3">Area (Ha)</th>
+                <th class="px-4 py-3">Activity / Work Task</th>
+                <th class="px-4 py-3">Category</th>
+                <th class="px-4 py-3 text-right">M</th>
+                <th class="px-4 py-3 text-right">F</th>
+                <th class="px-4 py-3 text-right">O</th>
+                <th class="px-4 py-3 text-right">Total</th>
+                <th class="px-4 py-3 text-right">md/Ha</th>
+                <th class="px-4 py-3">Notes</th>
+                <th class="px-4 py-3 text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="all-records-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTIONS DIRECTORY VIEW ==================== -->
+    <section id="view-sections" class="hidden space-y-4">
+      <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-bold text-slate-800">Horincherra Tea Estate &mdash; Section Directory</h2>
+          <p class="text-xs text-slate-500">40 Sections &bull; Total Area: 348.17 Ha (Printed baseline 336.96 Ha + Ext-21/22/23: 11.19 Ha)</p>
+        </div>
+        <input type="text" id="section-search" oninput="renderSectionsDirectory()" placeholder="Search section or year..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-56 focus:ring-2 focus:ring-green-700 focus:outline-none" />
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-xs">
+              <tr>
+                <th class="px-4 py-3">Sec. No.</th>
+                <th class="px-4 py-3 text-right">Area (Ha)</th>
+                <th class="px-4 py-3">Year of Planting</th>
+                <th class="px-4 py-3 text-right">Total Logged Mandays</th>
+                <th class="px-4 py-3 text-right">Cumulative md/Ha</th>
+              </tr>
+            </thead>
+            <tbody id="sections-dir-body" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==================== ESTATE SECTIONS DATA (40 Sections, 348.17 Ha) ====================
+    const ESTATE_SECTIONS = [
+      { section: "1", area: 13.70, year: "1951/52" },
+      { section: "2", area: 10.92, year: "1951/52/11" },
+      { section: "5A", area: 12.56, year: "1955/60" },
+      { section: "5B", area: 10.00, year: "1955/60/09" },
+      { section: "6", area: 17.04, year: "1956" },
+      { section: "7", area: 11.42, year: "1955" },
+      { section: "8", area: 14.97, year: "1962/66" },
+      { section: "9", area: 9.60, year: "1963/64" },
+      { section: "10", area: 12.55, year: "1960/63" },
+      { section: "11", area: 12.26, year: "1959/60" },
+      { section: "12", area: 12.76, year: "1959" },
+      { section: "13", area: 10.40, year: "1960" },
+      { section: "14", area: 12.32, year: "1964" },
+      { section: "15", area: 12.70, year: "1962/64/08" },
+      { section: "16", area: 19.56, year: "1961/63" },
+      { section: "17", area: 22.23, year: "1961/62" },
+      { section: "18 A", area: 14.08, year: "1967" },
+      { section: "18 B", area: 1.30, year: "2018/19" },
+      { section: "Ext-83", area: 4.83, year: "1983" },
+      { section: "Ext-84", area: 11.57, year: "1984" },
+      { section: "Ext-85", area: 9.71, year: "1985" },
+      { section: "Ext-87", area: 6.00, year: "1987" },
+      { section: "Ext-88", area: 15.83, year: "1988" },
+      { section: "Ext-89", area: 5.08, year: "1989" },
+      { section: "Ext-2000", area: 5.00, year: "2000" },
+      { section: "Ext-2001", area: 4.00, year: "2001" },
+      { section: "Ext-2002", area: 10.00, year: "2002" },
+      { section: "Ext-2003", area: 2.51, year: "2003" },
+      { section: "Ext-2005", area: 5.00, year: "2005" },
+      { section: "Ext-2012", area: 5.00, year: "2012" },
+      { section: "Ext-2013", area: 2.50, year: "2013" },
+      { section: "Ext-2014", area: 8.00, year: "2014" },
+      { section: "Ext-2016", area: 3.27, year: "2016" },
+      { section: "Ext-2017", area: 3.00, year: "2016/2017" },
+      { section: "Ext-2018", area: 0.74, year: "2018/19" },
+      { section: "Ext-2019", area: 3.00, year: "2019/20" },
+      { section: "Ext-2020", area: 1.55, year: "2020/21" },
+      { section: "Ext-21", area: 6.00, year: "2021" },
+      { section: "Ext-22", area: 4.00, year: "2022" },
+      { section: "Ext-23", area: 1.19, year: "2023" }
+    ];
+
+    const DEFAULT_ACTIVITIES = [
+      "Plucking", "Weeding", "Pest Control Spray", "Foliar Application",
+      "Fertilizer Application", "Pruning", "Skiffing", "Irrigation",
+      "Drain Cleaning", "Shade Tree Maintenance", "Infilling", "Mulching"
+    ];
+
+    const STORAGE_KEY = "horincherra_mandays_entries_v1";
+    const ACTIVITIES_KEY = "horincherra_custom_activities_v1";
+
+    let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    let customActivities = JSON.parse(localStorage.getItem(ACTIVITIES_KEY) || "[]");
+    let charts = {};
+
+    function getSectionObj(secName) {
+      return ESTATE_SECTIONS.find(s => s.section === secName) || null;
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const offset = d.getTimezoneOffset();
+      return new Date(d.getTime() - offset * 60000).toISOString().split("T")[0];
+    }
+
+    function getISOWeekString(dateStr) {
+      const d = new Date(dateStr + "T00:00:00");
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
+      const week1 = new Date(d.getFullYear(), 0, 4);
+      const weekNum = 1 + Math.round(((d.getTime() - week1.getTime()) / 86400000 - 3 + (week1.getDay() + 6) % 7) / 7);
+      return `${d.getFullYear()}-W${String(weekNum).padStart(2, "0")}`;
+    }
+
+    function getWeekDates(weekStr) {
+      const [yearStr, wStr] = weekStr.split("-W");
+      const year = parseInt(yearStr, 10);
+      const week = parseInt(wStr, 10);
+      const simple = new Date(year, 0, 1 + (week - 1) * 7);
+      const dow = simple.getDay();
+      const ISOweekStart = simple;
+      if (dow <= 4) ISOweekStart.setDate(simple.getDate() - simple.getDay() + 1);
+      else ISOweekStart.setDate(simple.getDate() + 8 - simple.getDay());
+      const dates = [];
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(ISOweekStart);
+        dt.setDate(ISOweekStart.getDate() + i);
+        const offset = dt.getTimezoneOffset();
+        dates.push(new Date(dt.getTime() - offset * 60000).toISOString().split("T")[0]);
+      }
+      return dates;
+    }
+
+    function initApp() {
+      const secSelect = document.getElementById("section-select");
+      ESTATE_SECTIONS.forEach(s => {
+        const opt = document.createElement("option");
+        opt.value = s.section;
+        opt.textContent = `Sec ${s.section} (${s.area.toFixed(2)} Ha | ${s.year})`;
+        secSelect.appendChild(opt);
+      });
+
+      refreshActivityDatalist();
+
+      const today = todayISO();
+      document.getElementById("entry-date").value = today;
+      document.getElementById("week-picker").value = getISOWeekString(today);
+      document.getElementById("month-picker").value = today.slice(0, 7);
+
+      renderDailyView();
+    }
+
+    function refreshActivityDatalist() {
+      const dl = document.getElementById("activity-list");
+      dl.innerHTML = "";
+      const all = Array.from(new Set([...DEFAULT_ACTIVITIES, ...customActivities]));
+      all.sort().forEach(act => {
+        const opt = document.createElement("option");
+        opt.value = act;
+        dl.appendChild(opt);
+      });
+    }
+
+    function updateSectionMeta() {
+      const val = document.getElementById("section-select").value;
+      const meta = document.getElementById("section-meta");
+      const sec = getSectionObj(val);
+      meta.textContent = sec ? `Area: ${sec.area.toFixed(2)} Ha  |  Planting Year: ${sec.year}` : "";
+    }
+
+    function calcTotal() {
+      const m = parseFloat(document.getElementById("male-input").value) || 0;
+      const f = parseFloat(document.getElementById("female-input").value) || 0;
+      const o = parseFloat(document.getElementById("other-input").value) || 0;
+      document.getElementById("total-display").value = (m + f + o).toFixed(2);
+    }
+
+    function saveEntry(e) {
+      e.preventDefault();
+      const date = document.getElementById("entry-date").value;
+      const section = document.getElementById("section-select").value;
+      const activity = document.getElementById("activity-input").value.trim();
+      const category = document.getElementById("category-select").value;
+      const male = parseFloat(document.getElementById("male-input").value) || 0;
+      const female = parseFloat(document.getElementById("female-input").value) || 0;
+      const other = parseFloat(document.getElementById("other-input").value) || 0;
+      const total = male + female + other;
+      const notes = document.getElementById("notes-input").value.trim();
+      const editId = document.getElementById("edit-id").value;
+
+      if (!date || !section || !activity) return;
+
+      if (!DEFAULT_ACTIVITIES.includes(activity) && !customActivities.includes(activity)) {
+        customActivities.push(activity);
+        localStorage.setItem(ACTIVITIES_KEY, JSON.stringify(customActivities));
+        refreshActivityDatalist();
+      }
+
+      if (editId) {
+        const idx = entries.findIndex(item => item.id === editId);
+        if (idx > -1) {
+          entries[idx] = { id: editId, date, section, activity, category, male, female, other, total, notes };
+        }
+      } else {
+        entries.push({
+          id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+          date, section, activity, category, male, female, other, total, notes
+        });
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      resetForm();
+      renderDailyView();
+    }
+
+    function resetForm() {
+      document.getElementById("edit-id").value = "";
+      document.getElementById("form-title").textContent = "Add Daily Mandays Entry";
+      document.getElementById("cancel-edit-btn").classList.add("hidden");
+      document.getElementById("manday-form").reset();
+      document.getElementById("section-meta").textContent = "";
+      calcTotal();
+    }
+
+    function editEntry(id) {
+      const item = entries.find(x => x.id === id);
+      if (!item) return;
+      switchTab("daily");
+      document.getElementById("entry-date").value = item.date;
+      document.getElementById("section-select").value = item.section;
+      updateSectionMeta();
+      document.getElementById("activity-input").value = item.activity;
+      document.getElementById("category-select").value = item.category;
+      document.getElementById("male-input").value = item.male;
+      document.getElementById("female-input").value = item.female;
+      document.getElementById("other-input").value = item.other;
+      document.getElementById("notes-input").value = item.notes || "";
+      document.getElementById("edit-id").value = item.id;
+      document.getElementById("form-title").textContent = "Edit Mandays Entry";
+      document.getElementById("cancel-edit-btn").classList.remove("hidden");
+      calcTotal();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteEntry(id) {
+      if (!confirm("Delete this entry?")) return;
+      entries = entries.filter(x => x.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      renderDailyView();
+      renderAllRecords();
+    }
+
+    function changeDay(delta) {
+      const input = document.getElementById("entry-date");
+      const d = new Date(input.value + "T00:00:00");
+      d.setDate(d.getDate() + delta);
+      const offset = d.getTimezoneOffset();
+      input.value = new Date(d.getTime() - offset * 60000).toISOString().split("T")[0];
+      renderDailyView();
+    }
+
+    function getFilteredByDate(dateStr) {
+      return entries.filter(e => e.date === dateStr);
+    }
+
+    function renderDailyView() {
+      const dateStr = document.getElementById("entry-date").value;
+      document.getElementById("daily-table-date").textContent = dateStr;
+      const list = getFilteredByDate(dateStr);
+
+      let sumM = 0, sumF = 0, sumO = 0, sumT = 0;
+      const secs = new Set();
+      let areaTotal = 0;
+
+      list.forEach(e => {
+        sumM += e.male; sumF += e.female; sumO += e.other; sumT += e.total;
+        if (!secs.has(e.section)) {
+          secs.add(e.section);
+          const sObj = getSectionObj(e.section);
+          if (sObj) areaTotal += sObj.area;
+        }
+      });
+
+      document.getElementById("daily-kpi-total").textContent = sumT.toFixed(2);
+      document.getElementById("daily-kpi-split").textContent = `M: ${sumM} | F: ${sumF} | O: ${sumO}`;
+      document.getElementById("daily-kpi-entries").textContent = list.length;
+      document.getElementById("daily-kpi-sections").textContent = `${secs.size} section(s) covered`;
+      document.getElementById("daily-kpi-mdha").textContent = areaTotal > 0 ? (sumT / areaTotal).toFixed(2) : "0.00";
+
+      const tbody = document.getElementById("daily-table-body");
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">No entries recorded for ${dateStr}.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(e => {
+        const sec = getSectionObj(e.section);
+        const area = sec ? sec.area : 0;
+        const mdha = area > 0 ? (e.total / area).toFixed(2) : "-";
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5 font-semibold">${e.section}</td>
+            <td class="px-4 py-2.5 text-slate-600">${area ? area.toFixed(2) : "-"}</td>
+            <td class="px-4 py-2.5 font-medium text-slate-800">${escapeHtml(e.activity)}</td>
+            <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-800">${escapeHtml(e.category)}</span></td>
+            <td class="px-4 py-2.5 text-right">${e.male}</td>
+            <td class="px-4 py-2.5 text-right">${e.female}</td>
+            <td class="px-4 py-2.5 text-right">${e.other}</td>
+            <td class="px-4 py-2.5 text-right font-bold text-green-800">${e.total.toFixed(2)}</td>
+            <td class="px-4 py-2.5 text-right text-amber-700 font-medium">${mdha}</td>
+            <td class="px-4 py-2.5 text-slate-500 text-xs">${escapeHtml(e.notes || "")}</td>
+            <td class="px-4 py-2.5 text-center whitespace-nowrap no-print">
+              <button onclick="editEntry('${e.id}')" class="text-blue-600 hover:underline text-xs mr-2">Edit</button>
+              <button onclick="deleteEntry('${e.id}')" class="text-red-600 hover:underline text-xs">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderWeeklyReport() {
+      const weekStr = document.getElementById("week-picker").value;
+      if (!weekStr) return;
+      const dates = getWeekDates(weekStr);
+      document.getElementById("week-range-label").textContent = `${dates[0]} to ${dates[6]}`;
+      const list = entries.filter(e => dates.includes(e.date));
+
+      let sumM = 0, sumF = 0, sumO = 0, sumT = 0;
+      const catMap = {};
+      const actMap = {};
+      const dayMap = {};
+      dates.forEach(d => dayMap[d] = { m: 0, f: 0, o: 0, t: 0, count: 0 });
+
+      list.forEach(e => {
+        sumM += e.male; sumF += e.female; sumO += e.other; sumT += e.total;
+        if (!catMap[e.category]) catMap[e.category] = { m: 0, f: 0, o: 0, t: 0 };
+        catMap[e.category].m += e.male; catMap[e.category].f += e.female; catMap[e.category].o += e.other; catMap[e.category].t += e.total;
+        actMap[e.activity] = (actMap[e.activity] || 0) + e.total;
+        if (dayMap[e.date]) {
+          dayMap[e.date].m += e.male; dayMap[e.date].f += e.female; dayMap[e.date].o += e.other;
+          dayMap[e.date].t += e.total; dayMap[e.date].count++;
+        }
+      });
+
+      document.getElementById("weekly-kpi-row").innerHTML = `
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Total Weekly Mandays</p><p class="text-2xl font-bold text-green-800 mt-1">${sumT.toFixed(2)}</p></div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Male / Female / Other</p><p class="text-lg font-bold text-slate-800 mt-1">${sumM} / ${sumF} / ${sumO}</p></div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Daily Average</p><p class="text-2xl font-bold text-slate-800 mt-1">${(sumT / 7).toFixed(2)}</p></div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Total Entries</p><p class="text-2xl font-bold text-amber-700 mt-1">${list.length}</p></div>
+      `;
+
+      document.getElementById("weekly-cat-body").innerHTML = Object.entries(catMap).map(([cat, v]) => `
+        <tr><td class="px-4 py-2 font-medium">${escapeHtml(cat)}</td><td class="px-4 py-2 text-right">${v.m}</td><td class="px-4 py-2 text-right">${v.f}</td><td class="px-4 py-2 text-right">${v.o}</td><td class="px-4 py-2 text-right font-bold text-green-800">${v.t.toFixed(2)}</td></tr>
+      `).join("") || `<tr><td colspan="5" class="px-4 py-4 text-center text-slate-400">No data this week</td></tr>`;
+
+      document.getElementById("weekly-day-body").innerHTML = dates.map(d => `
+        <tr><td class="px-4 py-2 font-medium">${d}</td><td class="px-4 py-2 text-right">${dayMap[d].count}</td><td class="px-4 py-2 text-right font-bold">${dayMap[d].t.toFixed(2)}</td></tr>
+      `).join("");
+
+      if (charts.weeklyBar) charts.weeklyBar.destroy();
+      charts.weeklyBar = new Chart(document.getElementById("weekly-bar-chart"), {
+        type: "bar",
+        data: {
+          labels: dates.map(d => d.slice(5)),
+          datasets: [
+            { label: "Male", data: dates.map(d => dayMap[d].m), backgroundColor: "#166534" },
+            { label: "Female", data: dates.map(d => dayMap[d].f), backgroundColor: "#16a34a" },
+            { label: "Other", data: dates.map(d => dayMap[d].o), backgroundColor: "#ca8a04" }
+          ]
+        },
+        options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
+      });
+
+      if (charts.weeklyDoughnut) charts.weeklyDoughnut.destroy();
+      const actKeys = Object.keys(actMap);
+      charts.weeklyDoughnut = new Chart(document.getElementById("weekly-doughnut-chart"), {
+        type: "doughnut",
+        data: {
+          labels: actKeys.length ? actKeys : ["No Data"],
+          datasets: [{
+            data: actKeys.length ? actKeys.map(k => actMap[k]) : [1],
+            backgroundColor: actKeys.length ? ["#14532d", "#16a34a", "#65a30d", "#ca8a04", "#0d9488", "#2563eb", "#7c3aed", "#db2777"] : ["#e2e8f0"]
+          }]
+        },
+        options: { responsive: true }
+      });
+    }
+
+    function exportWeeklyCSV() {
+      const weekStr = document.getElementById("week-picker").value;
+      const dates = getWeekDates(weekStr);
+      exportCSV(entries.filter(e => dates.includes(e.date)), `weekly_mandays_${weekStr}.csv`);
+    }
+
+    function renderMonthlyReport() {
+      const monthStr = document.getElementById("month-picker").value;
+      if (!monthStr) return;
+      const list = entries.filter(e => e.date.startsWith(monthStr));
+      const [y, m] = monthStr.split("-").map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+
+      let sumM = 0, sumF = 0, sumO = 0, sumT = 0;
+      const catMap = {};
+      const secMap = {};
+      const dayTotals = Array(daysInMonth).fill(0);
+      const weekTotals = [0, 0, 0, 0, 0];
+
+      list.forEach(e => {
+        sumM += e.male; sumF += e.female; sumO += e.other; sumT += e.total;
+        if (!catMap[e.category]) catMap[e.category] = { m: 0, f: 0, o: 0, t: 0 };
+        catMap[e.category].m += e.male; catMap[e.category].f += e.female; catMap[e.category].o += e.other; catMap[e.category].t += e.total;
+        secMap[e.section] = (secMap[e.section] || 0) + e.total;
+
+        const dayNum = parseInt(e.date.split("-")[2], 10);
+        dayTotals[dayNum - 1] += e.total;
+        const wkIdx = Math.min(4, Math.floor((dayNum - 1) / 7));
+        weekTotals[wkIdx] += e.total;
+      });
+
+      document.getElementById("monthly-kpi-row").innerHTML = `
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Total Monthly Mandays</p><p class="text-2xl font-bold text-green-800 mt-1">${sumT.toFixed(2)}</p></div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Male / Female / Other</p><p class="text-lg font-bold text-slate-800 mt-1">${sumM} / ${sumF} / ${sumO}</p></div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Estate Avg. md/Ha</p><p class="text-2xl font-bold text-amber-700 mt-1">${(sumT / 348.17).toFixed(2)}</p></div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Total Entries</p><p class="text-2xl font-bold text-slate-800 mt-1">${list.length}</p></div>
+      `;
+
+      document.getElementById("monthly-cat-body").innerHTML = Object.entries(catMap).map(([cat, v]) => `
+        <tr><td class="px-4 py-2 font-medium">${escapeHtml(cat)}</td><td class="px-4 py-2 text-right">${v.m}</td><td class="px-4 py-2 text-right">${v.f}</td><td class="px-4 py-2 text-right">${v.o}</td><td class="px-4 py-2 text-right font-bold text-green-800">${v.t.toFixed(2)}</td></tr>
+      `).join("") || `<tr><td colspan="5" class="px-4 py-4 text-center text-slate-400">No data this month</td></tr>`;
+
+      document.getElementById("monthly-sec-body").innerHTML = Object.entries(secMap).sort((a, b) => b[1] - a[1]).map(([sec, tot]) => {
+        const sObj = getSectionObj(sec);
+        const area = sObj ? sObj.area : 0;
+        const mdha = area > 0 ? (tot / area).toFixed(2) : "-";
+        return `<tr><td class="px-4 py-2 font-semibold">${sec}</td><td class="px-4 py-2 text-right">${area.toFixed(2)}</td><td class="px-4 py-2 text-right font-bold text-green-800">${tot.toFixed(2)}</td><td class="px-4 py-2 text-right text-amber-700">${mdha}</td></tr>`;
+      }).join("") || `<tr><td colspan="4" class="px-4 py-4 text-center text-slate-400">No data this month</td></tr>`;
+
+      if (charts.monthlyTrend) charts.monthlyTrend.destroy();
+      charts.monthlyTrend = new Chart(document.getElementById("monthly-trend-chart"), {
+        type: "line",
+        data: {
+          labels: Array.from({ length: daysInMonth }, (_, i) => i + 1),
+          datasets: [{ label: "Mandays", data: dayTotals, borderColor: "#14532d", backgroundColor: "rgba(20,83,45,0.12)", fill: true, tension: 0.3 }]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+      });
+
+      if (charts.monthlyWeekly) charts.monthlyWeekly.destroy();
+      charts.monthlyWeekly = new Chart(document.getElementById("monthly-weekly-chart"), {
+        type: "bar",
+        data: {
+          labels: ["Week 1", "Week 2", "Week 3", "Week 4", "Week 5"],
+          datasets: [{ label: "Total Mandays", data: weekTotals, backgroundColor: "#166534" }]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+      });
+    }
+
+    function exportMonthlyCSV() {
+      const monthStr = document.getElementById("month-picker").value;
+      exportCSV(entries.filter(e => e.date.startsWith(monthStr)), `monthly_mandays_${monthStr}.csv`);
+    }
+
+    function renderAllRecords() {
+      const q = document.getElementById("record-search").value.toLowerCase();
+      const cat = document.getElementById("record-cat-filter").value;
+      const filtered = entries.filter(e => {
+        const matchCat = !cat || e.category === cat;
+        const matchQ = !q || e.section.toLowerCase().includes(q) || e.activity.toLowerCase().includes(q) || (e.notes || "").toLowerCase().includes(q) || e.date.includes(q);
+        return matchCat && matchQ;
+      }).sort((a, b) => b.date.localeCompare(a.date));
+
+      const tbody = document.getElementById("all-records-body");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="12" class="px-4 py-8 text-center text-slate-400">No matching records found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(e => {
+        const sec = getSectionObj(e.section);
+        const area = sec ? sec.area : 0;
+        const mdha = area > 0 ? (e.total / area).toFixed(2) : "-";
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2 whitespace-nowrap">${e.date}</td>
+            <td class="px-4 py-2 font-semibold">${e.section}</td>
+            <td class="px-4 py-2">${area ? area.toFixed(2) : "-"}</td>
+            <td class="px-4 py-2">${escapeHtml(e.activity)}</td>
+            <td class="px-4 py-2 text-xs">${escapeHtml(e.category)}</td>
+            <td class="px-4 py-2 text-right">${e.male}</td>
+            <td class="px-4 py-2 text-right">${e.female}</td>
+            <td class="px-4 py-2 text-right">${e.other}</td>
+            <td class="px-4 py-2 text-right font-bold text-green-800">${e.total.toFixed(2)}</td>
+            <td class="px-4 py-2 text-right text-amber-700">${mdha}</td>
+            <td class="px-4 py-2 text-xs text-slate-500">${escapeHtml(e.notes || "")}</td>
+            <td class="px-4 py-2 text-center whitespace-nowrap">
+              <button onclick="editEntry('${e.id}')" class="text-blue-600 hover:underline text-xs mr-2">Edit</button>
+              <button onclick="deleteEntry('${e.id}')" class="text-red-600 hover:underline text-xs">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderSectionsDirectory() {
+      const q = document.getElementById("section-search").value.toLowerCase();
+      const filtered = ESTATE_SECTIONS.filter(s => s.section.toLowerCase().includes(q) || s.year.toLowerCase().includes(q));
+      const secTotals = {};
+      entries.forEach(e => { secTotals[e.section] = (secTotals[e.section] || 0) + e.total; });
+
+      document.getElementById("sections-dir-body").innerHTML = filtered.map(s => {
+        const logged = secTotals[s.section] || 0;
+        const mdha = s.area > 0 ? (logged / s.area).toFixed(2) : "0.00";
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-2.5 font-bold text-slate-800">${s.section}</td>
+            <td class="px-4 py-2.5 text-right">${s.area.toFixed(2)}</td>
+            <td class="px-4 py-2.5 text-slate-600">${s.year}</td>
+            <td class="px-4 py-2.5 text-right font-semibold text-green-800">${logged.toFixed(2)}</td>
+            <td class="px-4 py-2.5 text-right text-amber-700">${mdha}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function switchTab(tab) {
+      ["daily", "weekly", "monthly", "records", "sections"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === tab);
+      });
+      if (tab === "daily") renderDailyView();
+      if (tab === "weekly") renderWeeklyReport();
+      if (tab === "monthly") renderMonthlyReport();
+      if (tab === "records") renderAllRecords();
+      if (tab === "sections") renderSectionsDirectory();
+    }
+
+    function exportCSV(data, filename) {
+      const headers = ["Date", "Section", "Area_Ha", "Activity", "Category", "Male", "Female", "Other", "Total_Mandays", "MD_per_Ha", "Notes"];
+      const rows = data.map(e => {
+        const sec = getSectionObj(e.section);
+        const area = sec ? sec.area : 0;
+        const mdha = area > 0 ? (e.total / area).toFixed(2) : "";
+        return [
+          e.date, e.section, area.toFixed(2), `"${(e.activity || "").replace(/"/g, '""')}"`,
+          `"${(e.category || "").replace(/"/g, '""')}"`, e.male, e.female, e.other,
+          e.total.toFixed(2), mdha, `"${(e.notes || "").replace(/"/g, '""')}"`
+        ].join(",");
+      });
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function loadSampleData() {
+      const today = todayISO();
+      const samples = [
+        { id: "s1", date: today, section: "17", activity: "Plucking", category: "Plucking", male: 4, female: 26, other: 0, total: 30, notes: "Morning & afternoon round" },
+        { id: "s2", date: today, section: "Ext-21", activity: "Foliar Application", category: "Fertilizer & Foliar", male: 8, female: 0, other: 0, total: 8, notes: "Young tea foliar spray" },
+        { id: "s3", date: today, section: "Ext-22", activity: "Weeding", category: "Weed Control", male: 2, female: 10, other: 0, total: 12, notes: "Manual sickle weeding" },
+        { id: "s4", date: today, section: "Ext-23", activity: "Irrigation", category: "Irrigation & Drainage", male: 4, female: 0, other: 0, total: 4, notes: "Dry patch watering" }
+      ];
+      entries = [...entries, ...samples.filter(s => !entries.some(x => x.id === s.id))];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      renderAllRecords();
+      renderDailyView();
+      alert("Sample data loaded!");
+    }
+
+    function clearAllData() {
+      if (!confirm("Are you sure you want to delete ALL recorded mandays entries?")) return;
+      entries = [];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      renderAllRecords();
+      renderDailyView();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // Inline PWA Manifest for Home-Screen / PWABuilder Support
+    (function () {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#14532d"/><text x="96" y="118" font-size="76" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="bold">MD</text></svg>`;
+      const iconUrl = "data:image/svg+xml;base64," + btoa(svgIcon);
+      const manifest = {
+        name: "Horincherra Mandays Tracker",
+        short_name: "Mandays",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#f8fafc",
+        theme_color: "#14532d",
+        icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      document.getElementById("pwa-manifest").href = URL.createObjectURL(blob);
+    })();
+
+    initApp();
+  </script>
+</body>
+</html>
