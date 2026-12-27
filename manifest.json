@@ -1,23 +1,109 @@
 {
+  "id": "/Mandays-tracker/",
   "name": "Horincherra Mandays Tracker",
   "short_name": "Mandays",
-  "start_url": "./",
+  "description": "Daily mandays tracker with weekly and monthly reports, CSV export, and 40 pre-loaded Horincherra Tea Estate sections (348.17 Ha).",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "window-controls-overlay",
+    "tabbed"
+  ],
+  "orientation": "portrait-primary",
   "background_color": "#f8fafc",
   "theme_color": "#14532d",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "productivity",
+    "business",
+    "utilities"
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  },
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./screenshot-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Mandays Tracker desktop dashboard"
+    },
+    {
+      "src": "./screenshot-mobile.png",
+      "sizes": "540x720",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Mandays Tracker mobile entry view"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Daily Entry",
+      "short_name": "Entry",
+      "description": "Log today's mandays",
+      "url": "./index.html#daily",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Weekly Report",
+      "short_name": "Weekly",
+      "description": "View weekly mandays summary",
+      "url": "./index.html#weekly",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Monthly Report",
+      "short_name": "Monthly",
+      "description": "View monthly mandays report",
+      "url": "./index.html#monthly",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

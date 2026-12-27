@@ -921,7 +921,19 @@
       return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    // Register Service Worker for offline PWA support
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => console.log('SW registration failed:', err));
+      });
+    }
+
+    // Handle manifest shortcut hashes (#daily, #weekly, #monthly)
+    const initialHash = window.location.hash.replace('#', '');
     initApp();
+    if (['daily', 'weekly', 'monthly', 'records', 'sections'].includes(initialHash)) {
+      switchTab(initialHash);
+    }
   </script>
 </body>
 </html>
