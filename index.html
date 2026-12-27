@@ -60,7 +60,7 @@
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
           <p class="text-xs text-slate-500 uppercase font-semibold">Day Total Mandays</p>
           <p id="daily-kpi-total" class="text-2xl font-bold text-green-800 mt-1">0.00</p>
-          <p id="daily-kpi-split" class="text-xs text-slate-500 mt-0.5">M: 0 | F: 0 | A: 0</p>
+          <p id="daily-kpi-split" class="text-xs text-slate-500 mt-0.5">Reg: 0 M, 0 W | Casual: 0 M, 0 W</p>
         </div>
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200">
           <p class="text-xs text-slate-500 uppercase font-semibold">Entries Today</p>
@@ -112,18 +112,10 @@
             </select>
           </div>
 
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Male</label>
-            <input type="number" id="male-input" min="0" step="0.5" value="0" oninput="calcTotal()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-700 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Female</label>
-            <input type="number" id="female-input" min="0" step="0.5" value="0" oninput="calcTotal()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-700 focus:outline-none" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Adolescent / Other</label>
-            <input type="number" id="other-input" min="0" step="0.5" value="0" oninput="calcTotal()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-700 focus:outline-none" />
-          </div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Registered Men</label><input type="number" id="rm-input" min="0" step="0.5" value="0" oninput="calcTotal()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Registered Women</label><input type="number" id="rw-input" min="0" step="0.5" value="0" oninput="calcTotal()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Casual Men</label><input type="number" id="cm-input" min="0" step="0.5" value="0" oninput="calcTotal()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
+          <div><label class="block text-xs font-semibold text-slate-600 mb-1">Casual Women</label><input type="number" id="cw-input" min="0" step="0.5" value="0" oninput="calcTotal()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" /></div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Total Mandays</label>
             <input type="number" id="total-display" readonly value="0" class="w-full bg-green-50 border border-green-300 text-green-900 font-bold rounded-lg px-3 py-2 text-sm" />
@@ -153,9 +145,7 @@
                 <th class="px-4 py-3">Area (Ha)</th>
                 <th class="px-4 py-3">Activity / Work Task</th>
                 <th class="px-4 py-3">Category</th>
-                <th class="px-4 py-3 text-right">Male</th>
-                <th class="px-4 py-3 text-right">Female</th>
-                <th class="px-4 py-3 text-right">Other</th>
+                <th class="px-4 py-3 text-right">Reg. Men</th><th class="px-4 py-3 text-right">Reg. Women</th><th class="px-4 py-3 text-right">Casual Men</th><th class="px-4 py-3 text-right">Casual Women</th>
                 <th class="px-4 py-3 text-right">Total</th>
                 <th class="px-4 py-3 text-right">md/Ha</th>
                 <th class="px-4 py-3">Notes</th>
@@ -203,9 +193,7 @@
               <thead class="bg-slate-100 text-xs uppercase text-slate-600">
                 <tr>
                   <th class="px-4 py-2">Category</th>
-                  <th class="px-4 py-2 text-right">Male</th>
-                  <th class="px-4 py-2 text-right">Female</th>
-                  <th class="px-4 py-2 text-right">Other</th>
+                  <th class="px-4 py-2 text-right">Reg. Men</th><th class="px-4 py-2 text-right">Reg. Women</th><th class="px-4 py-2 text-right">Casual Men</th><th class="px-4 py-2 text-right">Casual Women</th>
                   <th class="px-4 py-2 text-right">Total</th>
                 </tr>
               </thead>
@@ -266,9 +254,7 @@
               <thead class="bg-slate-100 text-xs uppercase text-slate-600">
                 <tr>
                   <th class="px-4 py-2">Category</th>
-                  <th class="px-4 py-2 text-right">Male</th>
-                  <th class="px-4 py-2 text-right">Female</th>
-                  <th class="px-4 py-2 text-right">Other</th>
+                  <th class="px-4 py-2 text-right">Reg. Men</th><th class="px-4 py-2 text-right">Reg. Women</th><th class="px-4 py-2 text-right">Casual Men</th><th class="px-4 py-2 text-right">Casual Women</th>
                   <th class="px-4 py-2 text-right">Total</th>
                 </tr>
               </thead>
@@ -333,9 +319,7 @@
                 <th class="px-4 py-3">Area (Ha)</th>
                 <th class="px-4 py-3">Activity / Work Task</th>
                 <th class="px-4 py-3">Category</th>
-                <th class="px-4 py-3 text-right">M</th>
-                <th class="px-4 py-3 text-right">F</th>
-                <th class="px-4 py-3 text-right">O</th>
+                <th class="px-4 py-3 text-right">Reg. Men</th><th class="px-4 py-3 text-right">Reg. Women</th><th class="px-4 py-3 text-right">Casual Men</th><th class="px-4 py-3 text-right">Casual Women</th>
                 <th class="px-4 py-3 text-right">Total</th>
                 <th class="px-4 py-3 text-right">md/Ha</th>
                 <th class="px-4 py-3">Notes</th>
@@ -435,6 +419,16 @@
     let customActivities = JSON.parse(localStorage.getItem(ACTIVITIES_KEY) || "[]");
     let charts = {};
 
+    function upgrade(e) {
+      if (e && e.rm === undefined && e.male !== undefined) {
+        e.rm = e.male; e.rw = e.female; e.cm = e.other; e.cw = 0;
+        if (e.other) e.notes = `${e.notes || ""} [was Other: ${e.other}]`.trim();
+        delete e.male; delete e.female; delete e.other;
+      }
+      return e;
+    }
+    entries.forEach(upgrade);
+
     function getSectionObj(secName) {
       return ESTATE_SECTIONS.find(s => s.section === secName) || null;
     }
@@ -511,10 +505,11 @@
     }
 
     function calcTotal() {
-      const m = parseFloat(document.getElementById("male-input").value) || 0;
-      const f = parseFloat(document.getElementById("female-input").value) || 0;
-      const o = parseFloat(document.getElementById("other-input").value) || 0;
-      document.getElementById("total-display").value = (m + f + o).toFixed(2);
+      const rm = parseFloat(document.getElementById("rm-input").value) || 0;
+      const rw = parseFloat(document.getElementById("rw-input").value) || 0;
+      const cm = parseFloat(document.getElementById("cm-input").value) || 0;
+      const cw = parseFloat(document.getElementById("cw-input").value) || 0;
+      document.getElementById("total-display").value = (rm + rw + cm + cw).toFixed(2);
     }
 
     function saveEntry(e) {
@@ -523,15 +518,16 @@
       const section = document.getElementById("section-select").value;
       const activity = document.getElementById("activity-input").value.trim();
       const category = document.getElementById("category-select").value;
-      const male = parseFloat(document.getElementById("male-input").value) || 0;
-      const female = parseFloat(document.getElementById("female-input").value) || 0;
-      const other = parseFloat(document.getElementById("other-input").value) || 0;
-      const total = male + female + other;
+      const rm = parseFloat(document.getElementById("rm-input").value) || 0;
+      const rw = parseFloat(document.getElementById("rw-input").value) || 0;
+      const cm = parseFloat(document.getElementById("cm-input").value) || 0;
+      const cw = parseFloat(document.getElementById("cw-input").value) || 0;
+      const total = rm + rw + cm + cw;
       const notes = document.getElementById("notes-input").value.trim();
       const editId = document.getElementById("edit-id").value;
 
       if (!date || !section || !activity) return;
-      if (total <= 0) { alert("Enter at least one worker (Male, Female or Other)."); return; }
+      if (total <= 0) { alert("Enter at least one worker."); return; }
 
       if (!DEFAULT_ACTIVITIES.includes(activity) && !customActivities.includes(activity)) {
         customActivities.push(activity);
@@ -542,12 +538,12 @@
       if (editId) {
         const idx = entries.findIndex(item => item.id === editId);
         if (idx > -1) {
-          entries[idx] = { id: editId, date, section, activity, category, male, female, other, total, notes };
+          entries[idx] = { id: editId, date, section, activity, category, rm, rw, cm, cw, total, notes };
         }
       } else {
         entries.push({
           id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
-          date, section, activity, category, male, female, other, total, notes
+          date, section, activity, category, rm, rw, cm, cw, total, notes
         });
       }
 
@@ -574,9 +570,7 @@
       updateSectionMeta();
       document.getElementById("activity-input").value = item.activity;
       document.getElementById("category-select").value = item.category;
-      document.getElementById("male-input").value = item.male;
-      document.getElementById("female-input").value = item.female;
-      document.getElementById("other-input").value = item.other;
+      document.getElementById("rm-input").value = item.rm; document.getElementById("rw-input").value = item.rw; document.getElementById("cm-input").value = item.cm; document.getElementById("cw-input").value = item.cw;
       document.getElementById("notes-input").value = item.notes || "";
       document.getElementById("edit-id").value = item.id;
       document.getElementById("form-title").textContent = "Edit Mandays Entry";
@@ -611,12 +605,12 @@
       document.getElementById("daily-table-date").textContent = dateStr;
       const list = getFilteredByDate(dateStr);
 
-      let sumM = 0, sumF = 0, sumO = 0, sumT = 0;
+      let sumRM = 0, sumRW = 0, sumCM = 0, sumCW = 0, sumT = 0;
       const secs = new Set();
       let areaTotal = 0;
 
       list.forEach(e => {
-        sumM += e.male; sumF += e.female; sumO += e.other; sumT += e.total;
+        sumRM += e.rm; sumRW += e.rw; sumCM += e.cm; sumCW += e.cw; sumT += e.total;
         if (!secs.has(e.section)) {
           secs.add(e.section);
           const sObj = getSectionObj(e.section);
@@ -625,14 +619,14 @@
       });
 
       document.getElementById("daily-kpi-total").textContent = sumT.toFixed(2);
-      document.getElementById("daily-kpi-split").textContent = `M: ${sumM} | F: ${sumF} | O: ${sumO}`;
+      document.getElementById("daily-kpi-split").textContent = `Reg: ${sumRM} M, ${sumRW} W | Casual: ${sumCM} M, ${sumCW} W`;
       document.getElementById("daily-kpi-entries").textContent = list.length;
       document.getElementById("daily-kpi-sections").textContent = `${secs.size} section(s) covered`;
       document.getElementById("daily-kpi-mdha").textContent = areaTotal > 0 ? (sumT / areaTotal).toFixed(2) : "0.00";
 
       const tbody = document.getElementById("daily-table-body");
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11" class="px-4 py-8 text-center text-slate-400">No entries recorded for ${dateStr}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" class="px-4 py-8 text-center text-slate-400">No entries recorded for ${dateStr}.</td></tr>`;
         return;
       }
 
@@ -646,9 +640,7 @@
             <td class="px-4 py-2.5 text-slate-600">${area ? area.toFixed(2) : "-"}</td>
             <td class="px-4 py-2.5 font-medium text-slate-800">${escapeHtml(e.activity)}</td>
             <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-xs bg-green-100 text-green-800">${escapeHtml(e.category)}</span></td>
-            <td class="px-4 py-2.5 text-right">${e.male}</td>
-            <td class="px-4 py-2.5 text-right">${e.female}</td>
-            <td class="px-4 py-2.5 text-right">${e.other}</td>
+            <td class="px-4 py-2.5 text-right">${e.rm}</td><td class="px-4 py-2.5 text-right">${e.rw}</td><td class="px-4 py-2.5 text-right">${e.cm}</td><td class="px-4 py-2.5 text-right">${e.cw}</td>
             <td class="px-4 py-2.5 text-right font-bold text-green-800">${e.total.toFixed(2)}</td>
             <td class="px-4 py-2.5 text-right text-amber-700 font-medium">${mdha}</td>
             <td class="px-4 py-2.5 text-slate-500 text-xs">${escapeHtml(e.notes || "")}</td>
@@ -668,33 +660,33 @@
       document.getElementById("week-range-label").textContent = `${dates[0]} to ${dates[6]}`;
       const list = entries.filter(e => dates.includes(e.date));
 
-      let sumM = 0, sumF = 0, sumO = 0, sumT = 0;
+      let sumRM = 0, sumRW = 0, sumCM = 0, sumCW = 0, sumT = 0;
       const catMap = {};
       const actMap = {};
       const dayMap = {};
-      dates.forEach(d => dayMap[d] = { m: 0, f: 0, o: 0, t: 0, count: 0 });
+      dates.forEach(d => dayMap[d] = { rm: 0, rw: 0, cm: 0, cw: 0, t: 0, count: 0 });
 
       list.forEach(e => {
-        sumM += e.male; sumF += e.female; sumO += e.other; sumT += e.total;
-        if (!catMap[e.category]) catMap[e.category] = { m: 0, f: 0, o: 0, t: 0 };
-        catMap[e.category].m += e.male; catMap[e.category].f += e.female; catMap[e.category].o += e.other; catMap[e.category].t += e.total;
+        sumRM += e.rm; sumRW += e.rw; sumCM += e.cm; sumCW += e.cw; sumT += e.total;
+        if (!catMap[e.category]) catMap[e.category] = { rm: 0, rw: 0, cm: 0, cw: 0, t: 0 };
+        catMap[e.category].rm += e.rm; catMap[e.category].rw += e.rw; catMap[e.category].cm += e.cm; catMap[e.category].cw += e.cw; catMap[e.category].t += e.total;
         actMap[e.activity] = (actMap[e.activity] || 0) + e.total;
         if (dayMap[e.date]) {
-          dayMap[e.date].m += e.male; dayMap[e.date].f += e.female; dayMap[e.date].o += e.other;
+          dayMap[e.date].rm += e.rm; dayMap[e.date].rw += e.rw; dayMap[e.date].cm += e.cm; dayMap[e.date].cw += e.cw;
           dayMap[e.date].t += e.total; dayMap[e.date].count++;
         }
       });
 
       document.getElementById("weekly-kpi-row").innerHTML = `
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Total Weekly Mandays</p><p class="text-2xl font-bold text-green-800 mt-1">${sumT.toFixed(2)}</p></div>
-        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Male / Female / Other</p><p class="text-lg font-bold text-slate-800 mt-1">${sumM} / ${sumF} / ${sumO}</p></div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Reg. M / W, Casual M / W</p><p class="text-lg font-bold text-slate-800 mt-1">${sumRM} / ${sumRW}, ${sumCM} / ${sumCW}</p></div>
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Daily Average</p><p class="text-2xl font-bold text-slate-800 mt-1">${(sumT / 7).toFixed(2)}</p></div>
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Total Entries</p><p class="text-2xl font-bold text-amber-700 mt-1">${list.length}</p></div>
       `;
 
       document.getElementById("weekly-cat-body").innerHTML = Object.entries(catMap).map(([cat, v]) => `
-        <tr><td class="px-4 py-2 font-medium">${escapeHtml(cat)}</td><td class="px-4 py-2 text-right">${v.m}</td><td class="px-4 py-2 text-right">${v.f}</td><td class="px-4 py-2 text-right">${v.o}</td><td class="px-4 py-2 text-right font-bold text-green-800">${v.t.toFixed(2)}</td></tr>
-      `).join("") || `<tr><td colspan="5" class="px-4 py-4 text-center text-slate-400">No data this week</td></tr>`;
+        <tr><td class="px-4 py-2 font-medium">${escapeHtml(cat)}</td><td class="px-4 py-2 text-right">${v.rm}</td><td class="px-4 py-2 text-right">${v.rw}</td><td class="px-4 py-2 text-right">${v.cm}</td><td class="px-4 py-2 text-right">${v.cw}</td><td class="px-4 py-2 text-right font-bold text-green-800">${v.t.toFixed(2)}</td></tr>
+      `).join("") || `<tr><td colspan="6" class="px-4 py-4 text-center text-slate-400">No data this week</td></tr>`;
 
       document.getElementById("weekly-day-body").innerHTML = dates.map(d => `
         <tr><td class="px-4 py-2 font-medium">${d}</td><td class="px-4 py-2 text-right">${dayMap[d].count}</td><td class="px-4 py-2 text-right font-bold">${dayMap[d].t.toFixed(2)}</td></tr>
@@ -707,9 +699,10 @@
         data: {
           labels: dates.map(d => d.slice(5)),
           datasets: [
-            { label: "Male", data: dates.map(d => dayMap[d].m), backgroundColor: "#166534" },
-            { label: "Female", data: dates.map(d => dayMap[d].f), backgroundColor: "#16a34a" },
-            { label: "Other", data: dates.map(d => dayMap[d].o), backgroundColor: "#ca8a04" }
+            { label: "Registered Men", data: dates.map(d => dayMap[d].rm), backgroundColor: "#14532d" },
+            { label: "Registered Women", data: dates.map(d => dayMap[d].rw), backgroundColor: "#16a34a" },
+            { label: "Casual Men", data: dates.map(d => dayMap[d].cm), backgroundColor: "#ca8a04" },
+            { label: "Casual Women", data: dates.map(d => dayMap[d].cw), backgroundColor: "#fbbf24" }
           ]
         },
         options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } } }
@@ -743,16 +736,16 @@
       const [y, m] = monthStr.split("-").map(Number);
       const daysInMonth = new Date(y, m, 0).getDate();
 
-      let sumM = 0, sumF = 0, sumO = 0, sumT = 0;
+      let sumRM = 0, sumRW = 0, sumCM = 0, sumCW = 0, sumT = 0;
       const catMap = {};
       const secMap = {};
       const dayTotals = Array(daysInMonth).fill(0);
       const weekTotals = [0, 0, 0, 0, 0];
 
       list.forEach(e => {
-        sumM += e.male; sumF += e.female; sumO += e.other; sumT += e.total;
-        if (!catMap[e.category]) catMap[e.category] = { m: 0, f: 0, o: 0, t: 0 };
-        catMap[e.category].m += e.male; catMap[e.category].f += e.female; catMap[e.category].o += e.other; catMap[e.category].t += e.total;
+        sumRM += e.rm; sumRW += e.rw; sumCM += e.cm; sumCW += e.cw; sumT += e.total;
+        if (!catMap[e.category]) catMap[e.category] = { rm: 0, rw: 0, cm: 0, cw: 0, t: 0 };
+        catMap[e.category].rm += e.rm; catMap[e.category].rw += e.rw; catMap[e.category].cm += e.cm; catMap[e.category].cw += e.cw; catMap[e.category].t += e.total;
         secMap[e.section] = (secMap[e.section] || 0) + e.total;
 
         const dayNum = parseInt(e.date.split("-")[2], 10);
@@ -763,14 +756,14 @@
 
       document.getElementById("monthly-kpi-row").innerHTML = `
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Total Monthly Mandays</p><p class="text-2xl font-bold text-green-800 mt-1">${sumT.toFixed(2)}</p></div>
-        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Male / Female / Other</p><p class="text-lg font-bold text-slate-800 mt-1">${sumM} / ${sumF} / ${sumO}</p></div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Reg. M / W, Casual M / W</p><p class="text-lg font-bold text-slate-800 mt-1">${sumRM} / ${sumRW}, ${sumCM} / ${sumCW}</p></div>
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Estate Avg. md/Ha</p><p class="text-2xl font-bold text-amber-700 mt-1">${(sumT / 348.15).toFixed(2)}</p></div>
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Total Entries</p><p class="text-2xl font-bold text-slate-800 mt-1">${list.length}</p></div>
       `;
 
       document.getElementById("monthly-cat-body").innerHTML = Object.entries(catMap).map(([cat, v]) => `
-        <tr><td class="px-4 py-2 font-medium">${escapeHtml(cat)}</td><td class="px-4 py-2 text-right">${v.m}</td><td class="px-4 py-2 text-right">${v.f}</td><td class="px-4 py-2 text-right">${v.o}</td><td class="px-4 py-2 text-right font-bold text-green-800">${v.t.toFixed(2)}</td></tr>
-      `).join("") || `<tr><td colspan="5" class="px-4 py-4 text-center text-slate-400">No data this month</td></tr>`;
+        <tr><td class="px-4 py-2 font-medium">${escapeHtml(cat)}</td><td class="px-4 py-2 text-right">${v.rm}</td><td class="px-4 py-2 text-right">${v.rw}</td><td class="px-4 py-2 text-right">${v.cm}</td><td class="px-4 py-2 text-right">${v.cw}</td><td class="px-4 py-2 text-right font-bold text-green-800">${v.t.toFixed(2)}</td></tr>
+      `).join("") || `<tr><td colspan="6" class="px-4 py-4 text-center text-slate-400">No data this month</td></tr>`;
 
       document.getElementById("monthly-sec-body").innerHTML = Object.entries(secMap).sort((a, b) => b[1] - a[1]).map(([sec, tot]) => {
         const sObj = getSectionObj(sec);
@@ -817,7 +810,7 @@
 
       const tbody = document.getElementById("all-records-body");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="12" class="px-4 py-8 text-center text-slate-400">No matching records found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="13" class="px-4 py-8 text-center text-slate-400">No matching records found.</td></tr>`;
         return;
       }
 
@@ -832,9 +825,7 @@
             <td class="px-4 py-2">${area ? area.toFixed(2) : "-"}</td>
             <td class="px-4 py-2">${escapeHtml(e.activity)}</td>
             <td class="px-4 py-2 text-xs">${escapeHtml(e.category)}</td>
-            <td class="px-4 py-2 text-right">${e.male}</td>
-            <td class="px-4 py-2 text-right">${e.female}</td>
-            <td class="px-4 py-2 text-right">${e.other}</td>
+            <td class="px-4 py-2 text-right">${e.rm}</td><td class="px-4 py-2 text-right">${e.rw}</td><td class="px-4 py-2 text-right">${e.cm}</td><td class="px-4 py-2 text-right">${e.cw}</td>
             <td class="px-4 py-2 text-right font-bold text-green-800">${e.total.toFixed(2)}</td>
             <td class="px-4 py-2 text-right text-amber-700">${mdha}</td>
             <td class="px-4 py-2 text-xs text-slate-500">${escapeHtml(e.notes || "")}</td>
@@ -881,14 +872,14 @@
     }
 
     function exportCSV(data, filename) {
-      const headers = ["Date", "Section", "Area_Ha", "Activity", "Category", "Male", "Female", "Other", "Total_Mandays", "MD_per_Ha", "Notes"];
+      const headers = ["Date", "Section", "Area_Ha", "Activity", "Category", "Registered_Men", "Registered_Women", "Casual_Men", "Casual_Women", "Total_Mandays", "MD_per_Ha", "Notes"];
       const rows = data.map(e => {
         const sec = getSectionObj(e.section);
         const area = sec ? sec.area : 0;
         const mdha = area > 0 ? (e.total / area).toFixed(2) : "";
         return [
           e.date, e.section, area.toFixed(2), `"${(e.activity || "").replace(/"/g, '""')}"`,
-          `"${(e.category || "").replace(/"/g, '""')}"`, e.male, e.female, e.other,
+          `"${(e.category || "").replace(/"/g, '""')}"`, e.rm, e.rw, e.cm, e.cw,
           e.total.toFixed(2), mdha, `"${(e.notes || "").replace(/"/g, '""')}"`
         ].join(",");
       });
@@ -930,9 +921,9 @@
       try {
         const data = JSON.parse(await file.text());
         if (data.app !== "mandays" || !Array.isArray(data.entries)) throw new Error();
-        const valid = data.entries.filter(e => e && /^[a-z0-9]+$/i.test(e.id) && /^\d{4}-\d{2}-\d{2}$/.test(e.date) &&
+        const valid = data.entries.map(upgrade).filter(e => e && /^[a-z0-9]+$/i.test(e.id) && /^\d{4}-\d{2}-\d{2}$/.test(e.date) &&
           getSectionObj(e.section) && typeof e.activity === "string" && typeof e.category === "string" &&
-          [e.male, e.female, e.other, e.total].every(Number.isFinite));
+          [e.rm, e.rw, e.cm, e.cw, e.total].every(Number.isFinite));
         const byId = new Map(entries.map(e => [e.id, e]));
         const added = valid.filter(e => !byId.has(e.id));
         entries = [...entries, ...added];
