@@ -2,7 +2,7 @@
   "id": "/Mandays-tracker/",
   "name": "Horincherra Mandays Tracker",
   "short_name": "Mandays",
-  "description": "Daily mandays tracker with weekly and monthly reports, CSV export, and 40 pre-loaded Horincherra Tea Estate sections (348.17 Ha).",
+  "description": "Daily mandays tracker with weekly and monthly reports, CSV export, and 40 pre-loaded Horincherra Tea Estate sections (348.15 Ha).",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

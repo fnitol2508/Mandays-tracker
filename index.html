@@ -10,8 +10,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Mandays" />
   <link rel="manifest" href="./manifest.json" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     @media print {
       .no-print { display: none !important; }
@@ -30,7 +30,7 @@
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
       <div>
         <h1 class="text-xl md:text-2xl font-bold tracking-tight">Horincherra Tea Estate</h1>
-        <p class="text-green-200 text-sm">Daily Mandays Tracker & Weekly/Monthly Reports (40 Sections &bull; 348.17 Ha)</p>
+        <p class="text-green-200 text-sm">Daily Mandays Tracker & Weekly/Monthly Reports (40 Sections &bull; 348.15 Ha)</p>
       </div>
       <nav class="flex flex-wrap gap-2">
         <button onclick="switchTab('daily')" id="tab-daily" class="tab-btn active px-3 py-1.5 rounded-lg text-sm font-medium bg-green-800 hover:bg-green-700 transition">Daily Entry</button>
@@ -93,7 +93,7 @@
 
           <div class="md:col-span-2">
             <label class="block text-xs font-semibold text-slate-600 mb-1">Activity / Work Task (Type or Select) *</label>
-            <input type="text" id="activity-input" list="activity-list" required placeholder="e.g., Plucking, Pruning, Foliar Spray..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-700 focus:outline-none" />
+            <input type="text" id="activity-input" list="activity-list" required oninput="autoCategory()" placeholder="e.g., Plucking, Pruning, Foliar Spray..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-green-700 focus:outline-none" />
             <datalist id="activity-list"></datalist>
             <p class="text-xs text-slate-400 mt-1">New tasks you type are saved for future suggestions.</p>
           </div>
@@ -315,7 +315,10 @@
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="exportCSV(entries, 'all_mandays_records.csv')" class="px-3 py-1.5 bg-green-800 hover:bg-green-900 text-white rounded-lg text-xs font-medium">Export All CSV</button>
-          <button onclick="loadSampleData()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-medium">Load Sample Data</button>
+          <button onclick="saveToDrive()" class="px-3 py-1.5 bg-green-700 text-white rounded-lg text-xs font-medium">Save to Google Drive</button>
+          <button onclick="backupData()" class="px-3 py-1.5 bg-blue-700 text-white rounded-lg text-xs font-medium">Save Backup</button>
+          <button onclick="document.getElementById('restore-file').click()" class="px-3 py-1.5 bg-slate-600 text-white rounded-lg text-xs font-medium">Restore Backup</button>
+          <input type="file" id="restore-file" accept=".json,.txt,application/json,text/plain" class="hidden" onchange="restoreData(event)" />
           <button onclick="clearAllData()" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-medium">Clear All Data</button>
         </div>
       </div>
@@ -350,7 +353,7 @@
       <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-bold text-slate-800">Horincherra Tea Estate &mdash; Section Directory</h2>
-          <p class="text-xs text-slate-500">40 Sections &bull; Total Area: 348.17 Ha (Printed baseline 336.96 Ha + Ext-21/22/23: 11.19 Ha)</p>
+          <p class="text-xs text-slate-500">40 Sections &bull; Total Area: 348.15 Ha (Printed baseline 336.96 Ha + Ext-21/22/23: 11.19 Ha)</p>
         </div>
         <input type="text" id="section-search" oninput="renderSectionsDirectory()" placeholder="Search section or year..." class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-56 focus:ring-2 focus:ring-green-700 focus:outline-none" />
       </div>
@@ -375,7 +378,7 @@
   </main>
 
   <script>
-    // ==================== ESTATE SECTIONS DATA (40 Sections, 348.17 Ha) ====================
+    // ==================== ESTATE SECTIONS DATA (40 Sections, 348.15 Ha) ====================
     const ESTATE_SECTIONS = [
       { section: "1", area: 13.70, year: "1951/52" },
       { section: "2", area: 10.92, year: "1951/52/11" },
@@ -528,6 +531,7 @@
       const editId = document.getElementById("edit-id").value;
 
       if (!date || !section || !activity) return;
+      if (total <= 0) { alert("Enter at least one worker (Male, Female or Other)."); return; }
 
       if (!DEFAULT_ACTIVITIES.includes(activity) && !customActivities.includes(activity)) {
         customActivities.push(activity);
@@ -696,6 +700,7 @@
         <tr><td class="px-4 py-2 font-medium">${d}</td><td class="px-4 py-2 text-right">${dayMap[d].count}</td><td class="px-4 py-2 text-right font-bold">${dayMap[d].t.toFixed(2)}</td></tr>
       `).join("");
 
+      if (!window.Chart) return;
       if (charts.weeklyBar) charts.weeklyBar.destroy();
       charts.weeklyBar = new Chart(document.getElementById("weekly-bar-chart"), {
         type: "bar",
@@ -759,7 +764,7 @@
       document.getElementById("monthly-kpi-row").innerHTML = `
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Total Monthly Mandays</p><p class="text-2xl font-bold text-green-800 mt-1">${sumT.toFixed(2)}</p></div>
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Male / Female / Other</p><p class="text-lg font-bold text-slate-800 mt-1">${sumM} / ${sumF} / ${sumO}</p></div>
-        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Estate Avg. md/Ha</p><p class="text-2xl font-bold text-amber-700 mt-1">${(sumT / 348.17).toFixed(2)}</p></div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Estate Avg. md/Ha</p><p class="text-2xl font-bold text-amber-700 mt-1">${(sumT / 348.15).toFixed(2)}</p></div>
         <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-200"><p class="text-xs text-slate-500 uppercase font-semibold">Total Entries</p><p class="text-2xl font-bold text-slate-800 mt-1">${list.length}</p></div>
       `;
 
@@ -774,6 +779,7 @@
         return `<tr><td class="px-4 py-2 font-semibold">${sec}</td><td class="px-4 py-2 text-right">${area.toFixed(2)}</td><td class="px-4 py-2 text-right font-bold text-green-800">${tot.toFixed(2)}</td><td class="px-4 py-2 text-right text-amber-700">${mdha}</td></tr>`;
       }).join("") || `<tr><td colspan="4" class="px-4 py-4 text-center text-slate-400">No data this month</td></tr>`;
 
+      if (!window.Chart) return;
       if (charts.monthlyTrend) charts.monthlyTrend.destroy();
       charts.monthlyTrend = new Chart(document.getElementById("monthly-trend-chart"), {
         type: "line",
@@ -887,26 +893,69 @@
         ].join(",");
       });
       const csv = [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url; a.download = filename; a.click();
       URL.revokeObjectURL(url);
     }
 
-    function loadSampleData() {
-      const today = todayISO();
-      const samples = [
-        { id: "s1", date: today, section: "17", activity: "Plucking", category: "Plucking", male: 4, female: 26, other: 0, total: 30, notes: "Morning & afternoon round" },
-        { id: "s2", date: today, section: "Ext-21", activity: "Foliar Application", category: "Fertilizer & Foliar", male: 8, female: 0, other: 0, total: 8, notes: "Young tea foliar spray" },
-        { id: "s3", date: today, section: "Ext-22", activity: "Weeding", category: "Weed Control", male: 2, female: 10, other: 0, total: 12, notes: "Manual sickle weeding" },
-        { id: "s4", date: today, section: "Ext-23", activity: "Irrigation", category: "Irrigation & Drainage", male: 4, female: 0, other: 0, total: 4, notes: "Dry patch watering" }
-      ];
-      entries = [...entries, ...samples.filter(s => !entries.some(x => x.id === s.id))];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-      renderAllRecords();
-      renderDailyView();
-      alert("Sample data loaded!");
+    function backupData() {
+      const data = JSON.stringify({ app: "mandays", entries, customActivities });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+      link.download = `mandays_backup_${todayISO()}.json`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+
+    async function saveToDrive() {
+      const data = JSON.stringify({ app: "mandays", entries, customActivities });
+      const file = new File([data], `mandays_backup_${todayISO()}.txt`, { type: "text/plain" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: file.name });
+        } catch (err) {
+          if (err.name !== "AbortError") { backupData(); alert("Sharing failed, so the backup was downloaded. Upload it to Google Drive."); }
+        }
+      } else {
+        backupData();
+        alert("The backup was downloaded. Upload it at drive.google.com.");
+      }
+    }
+
+    async function restoreData(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      try {
+        const data = JSON.parse(await file.text());
+        if (data.app !== "mandays" || !Array.isArray(data.entries)) throw new Error();
+        const valid = data.entries.filter(e => e && /^[a-z0-9]+$/i.test(e.id) && /^\d{4}-\d{2}-\d{2}$/.test(e.date) &&
+          getSectionObj(e.section) && typeof e.activity === "string" && typeof e.category === "string" &&
+          [e.male, e.female, e.other, e.total].every(Number.isFinite));
+        const byId = new Map(entries.map(e => [e.id, e]));
+        const added = valid.filter(e => !byId.has(e.id));
+        entries = [...entries, ...added];
+        customActivities = [...new Set([...customActivities, ...(data.customActivities || []).filter(x => typeof x === "string")])];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        localStorage.setItem(ACTIVITIES_KEY, JSON.stringify(customActivities));
+        refreshActivityDatalist();
+        renderAllRecords();
+        alert(`${added.length} entries restored. ${data.entries.length - valid.length} unreadable entries skipped.`);
+      } catch (err) {
+        alert("Restore failed. Choose a backup file saved from this app.");
+      }
+      ev.target.value = "";
+    }
+
+    function autoCategory() {
+      const name = document.getElementById("activity-input").value.trim().toLowerCase();
+      const fixed = { "plucking": "Plucking", "weeding": "Weed Control", "pest control spray": "Pest & Disease Control",
+        "foliar application": "Fertilizer & Foliar", "fertilizer application": "Fertilizer & Foliar",
+        "pruning": "Pruning & Maintenance", "skiffing": "Pruning & Maintenance", "irrigation": "Irrigation & Drainage",
+        "drain cleaning": "Irrigation & Drainage" };
+      const last = [...entries].reverse().find(e => e.activity.toLowerCase() === name);
+      document.getElementById("category-select").value = fixed[name] || (last ? last.category : "Field Work");
     }
 
     function clearAllData() {
@@ -931,6 +980,7 @@
     // Handle manifest shortcut hashes (#daily, #weekly, #monthly)
     const initialHash = window.location.hash.replace('#', '');
     initApp();
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
     if (['daily', 'weekly', 'monthly', 'records', 'sections'].includes(initialHash)) {
       switchTab(initialHash);
     }
